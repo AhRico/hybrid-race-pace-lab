@@ -91,18 +91,14 @@ const CATS = {
 
 // ─── Quick presets ────────────────────────────────────────────────────────────
 const PRESETS = {
-  debutant: { label: "🟢 Débutant", pace: "6:30", fat: 1.20, cat: "mSc", trans: 25,
-    times: { skierg:330,sledpush:300,sledpull:270,burpee:300,rowing:340,farmer:220,sandbag:330,wallball:300 } },
-  intermediaire: { label: "🟡 Intermédiaire", pace: "5:30", fat: 1.12, cat: "mRx", trans: 18,
-    times: { skierg:280,sledpush:245,sledpull:215,burpee:250,rowing:285,farmer:185,sandbag:275,wallball:245 } },
-  competiteur: { label: "🔴 Compétiteur RX", pace: "4:30", fat: 1.05, cat: "mRx", trans: 12,
-    times: { skierg:240,sledpush:200,sledpull:180,burpee:210,rowing:245,farmer:155,sandbag:235,wallball:205 } },
-  obj120: { label: "🏁 Objectif 1h20", pace: "4:50", fat: 1.07, cat: "mRx", trans: 14,
-    times: { skierg:250,sledpush:210,sledpull:190,burpee:220,rowing:255,farmer:165,sandbag:245,wallball:215 } },
-  obj130: { label: "🏁 Objectif 1h30", pace: "5:10", fat: 1.10, cat: "mRx", trans: 16,
-    times: { skierg:265,sledpush:225,sledpull:200,burpee:235,rowing:270,farmer:175,sandbag:260,wallball:230 } },
-  obj145: { label: "🏁 Objectif 1h45", pace: "5:50", fat: 1.15, cat: "mRx", trans: 20,
-    times: { skierg:295,sledpush:260,sledpull:230,burpee:265,rowing:305,farmer:200,sandbag:290,wallball:265 } },
+  debutant:     { label: "🟢 Débutant (~1h45)",     pace: "6:30", fat: 1.18, cat: "fSc", trans: 30,
+    times: { skierg:330, sledpush:310, sledpull:280, burpee:310, rowing:345, farmer:230, sandbag:340, wallball:310 } },
+  intermediaire:{ label: "🟡 Intermédiaire (~1h20)", pace: "5:15", fat: 1.10, cat: "mSc", trans: 20,
+    times: { skierg:270, sledpush:240, sledpull:210, burpee:245, rowing:280, farmer:180, sandbag:265, wallball:240 } },
+  avance:       { label: "🔵 Avancé (~1h10)",        pace: "4:40", fat: 1.07, cat: "mRx", trans: 15,
+    times: { skierg:245, sledpush:205, sledpull:185, burpee:215, rowing:250, farmer:160, sandbag:240, wallball:210 } },
+  sub1h:        { label: "🏁 Sub 1h (Élite)",        pace: "3:50", fat: 1.04, cat: "mRx", trans: 10,
+    times: { skierg:210, sledpush:165, sledpull:150, burpee:180, rowing:215, farmer:135, sandbag:200, wallball:175 } },
 };
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
@@ -188,6 +184,43 @@ function MmSsInput({ label, tip, value, onChange, style: extraStyle }) {
         onChange={(e) => setRaw(e.target.value)}
         onBlur={commit} onKeyDown={(e) => e.key === "Enter" && commit()}
         placeholder="mm:ss" />
+    </div>
+  );
+}
+
+// Select + saisie libre pour les temps de stations (paliers 15s, 1:00→10:00)
+const STATION_TIME_OPTIONS = (() => {
+  const opts = [];
+  for (let s = 60; s <= 600; s += 15) opts.push(s);
+  return opts;
+})();
+
+function MmSsSelectInput({ value, onChange }) {
+  const [raw, setRaw] = useState(fmtMmSs(value));
+  useEffect(() => { setRaw(fmtMmSs(value)); }, [value]);
+
+  const nearest = STATION_TIME_OPTIONS.reduce((prev, cur) =>
+    Math.abs(cur - value) < Math.abs(prev - value) ? cur : prev
+  );
+  const commit = (v) => { const s = parseMmSs(v); if (s > 0) onChange(s); };
+
+  return (
+    <div>
+      <select
+        style={{ ...S.input, marginBottom: 4 }}
+        value={STATION_TIME_OPTIONS.includes(value) ? value : nearest}
+        onChange={e => { const v = Number(e.target.value); onChange(v); setRaw(fmtMmSs(v)); }}
+      >
+        {STATION_TIME_OPTIONS.map(s => <option key={s} value={s}>{fmtMmSs(s)}</option>)}
+      </select>
+      <input
+        style={{ ...S.input, fontSize: 12 }}
+        value={raw}
+        onChange={e => setRaw(e.target.value)}
+        onBlur={() => commit(raw)}
+        onKeyDown={e => e.key === "Enter" && commit(raw)}
+        placeholder="mm:ss"
+      />
     </div>
   );
 }
@@ -459,7 +492,11 @@ function PaceConverter() {
         <div style={S.card}>
           <TabToggle options={[["pace","Allure min/km"],["speed","Vitesse km/h"]]} value={mode} onChange={setMode} />
           {mode === "pace"
-            ? <><label style={S.label}>Allure (ex : 5:30)</label><input style={S.input} value={paceIn} onChange={e => setPaceIn(e.target.value)} placeholder="5:00" /></>
+            ? <><label style={S.label}>Allure (ex : 5:30)</label>
+                <select style={{ ...S.input, marginBottom: 4 }} value={(() => { const opts=[]; for(let s=210;s<=480;s+=15){const m=Math.floor(s/60),sc=s%60;opts.push(`${m}:${sc.toString().padStart(2,"0")}`);} return opts.includes(paceIn)?paceIn:opts[0]; })()} onChange={e => setPaceIn(e.target.value)}>
+                  {(() => { const opts=[]; for(let s=210;s<=480;s+=15){const m=Math.floor(s/60),sc=s%60;opts.push(`${m}:${sc.toString().padStart(2,"0")}`);} return opts.map(p=><option key={p} value={p}>{p} /km</option>); })()}
+                </select>
+                <input style={S.input} value={paceIn} onChange={e => setPaceIn(e.target.value)} placeholder="5:00" /></>
             : <><label style={S.label}>Vitesse (km/h)</label><input style={S.input} type="number" value={kmhIn} onChange={e => setKmhIn(e.target.value)} placeholder="12" /></>
           }
           <div style={{ display: "flex", gap: "0.625rem", marginTop: "1rem", flexWrap: "wrap" }}>
@@ -538,6 +575,49 @@ function RaceSimulator() {
       )
     );
   }, [cat]);
+
+  const [stationsOpen, setStationsOpen] = useState(false);
+  const stationsRef = useRef(null);
+  const [shareMsg, setShareMsg] = useState("");
+
+  const toggleStations = () => {
+    setStationsOpen(o => {
+      const next = !o;
+      if (next) {
+        setTimeout(() => stationsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+      }
+      return next;
+    });
+  };
+
+  const PACE_OPTIONS = [];
+  for (let s = 210; s <= 480; s += 15) {
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    PACE_OPTIONS.push(`${m}:${sec.toString().padStart(2, "0")}`);
+  }
+
+  const handlePaceSelect = (v) => setPace(v);
+  const handlePaceInput = (v) => setPace(v);
+
+  const handleShare = () => {
+    const catLabel = CATS[cat] ?? cat;
+    const formatLabel = format === "solo" ? "Solo" : format === "doubles" ? "Doubles" : "Relais";
+    const txt = `🏁 Mon plan hybride — ${catLabel} ${formatLabel}\n⏱ Objectif : ${fmtTime(total)}\n🏃 Allure course : ${pace}/km\n📊 Course ${runPct}% · Stations ${((stTime/total)*100).toFixed(0)}% · Transitions ${trPct}%\n\nvia Hybrid Race Pace Lab`;
+    navigator.clipboard.writeText(txt).then(() => {
+      setShareMsg("✅ Copié !");
+      setTimeout(() => setShareMsg(""), 2000);
+    });
+  };
+
+  // difficulty: 0=easy 1=ok 2=hard vs reference (fSc baseline)
+  const diffColor = (id) => {
+    const ref = STATIONS.find(s => s.id === id)?.defaultTime?.[cat] ?? 200;
+    const t = times[id];
+    if (t <= ref * 0.9) return C.danger;
+    if (t <= ref * 1.05) return C.accent;
+    return C.info;
+  };
 
   const applyPreset = (key) => {
     const p = PRESETS[key];
@@ -636,33 +716,13 @@ function RaceSimulator() {
         sub="8 km course + 8 stations fonctionnelles"
       />
 
-      {/* Presets */}
-      <div style={S.card}>
-        <h2 style={S.h2}>⚡ Scénarios rapides</h2>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          {Object.entries(PRESETS).map(([k, p]) => (
-            <button
-              key={k}
-              onClick={() => applyPreset(k)}
-              style={{ ...S.btn(), fontSize: 11, padding: "7px 12px" }}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Config */}
       <div style={S.card}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "0.75rem" }}>
-          
+
           <div>
             <label style={S.label}>Catégorie</label>
-            <select
-              style={S.input}
-              value={cat}
-              onChange={e => setCat(e.target.value)}
-            >
+            <select style={S.input} value={cat} onChange={e => setCat(e.target.value)}>
               <option value="fSc">Femme Scaled (Open)</option>
               <option value="mSc">Homme Scaled (Open)</option>
               <option value="fRx">Femme RX (Pro)</option>
@@ -674,12 +734,8 @@ function RaceSimulator() {
 
           <div>
             <label style={S.label}>Format</label>
-            <select
-              style={S.input}
-              value={format}
-              onChange={e => setFormat(e.target.value)}
-            >
-              <option value="solo" disabled={isMixed}>Solo{isMixed ? " (non disponible en mixte)" : ""}</option>
+            <select style={S.input} value={format} onChange={e => setFormat(e.target.value)}>
+              <option value="solo" disabled={isMixed}>Solo{isMixed ? " (non dispo en mixte)" : ""}</option>
               <option value="doubles">Doubles</option>
               <option value="relay">Relais</option>
             </select>
@@ -687,86 +743,90 @@ function RaceSimulator() {
 
           <div>
             <label style={S.label}>Allure course</label>
-            <input
-              style={S.input}
-              value={pace}
-              onChange={e => setPace(e.target.value)}
-              placeholder="5:30"
-            />
+            <select style={{ ...S.input, marginBottom: 4 }} value={PACE_OPTIONS.includes(pace) ? pace : PACE_OPTIONS[0]} onChange={e => handlePaceSelect(e.target.value)}>
+              {PACE_OPTIONS.map(p => <option key={p} value={p}>{p} /km</option>)}
+            </select>
+            <input style={{ ...S.input, fontSize: 12 }} value={pace} onChange={e => handlePaceInput(e.target.value)} placeholder="ex: 5:30" />
           </div>
 
-          <MmSsInput
-            label="Transition"
-            value={transition}
-            onChange={setTransition}
-          />
+          <div>
+            <MmSsInput label="Transition" value={transition} onChange={setTransition} />
+            <button
+              onClick={toggleStations}
+              style={{ ...S.btn(), width: "100%", marginTop: 6, fontSize: 11, padding: "7px 10px", background: stationsOpen ? `${C.accent}22` : C.surface2, color: stationsOpen ? C.accent : C.text, border: `1px solid ${stationsOpen ? C.accent : C.border}` }}
+            >
+              ✏️ Stations {stationsOpen ? "▲" : "▼"}
+            </button>
+          </div>
         </div>
 
-        <RangeRow
-          label="Fatigue"
-          val={fatigue}
-          set={setFatigue}
-          min={1}
-          max={1.3}
-          step={0.01}
-          unit={` ×`}
-        />
+        <RangeRow label="Fatigue" val={fatigue} set={setFatigue} min={1} max={1.3} step={0.01} unit={` ×`} />
       </div>
 
-      {/* Résultats & Insight — au-dessus des stations */}
+      {/* Résultats & Insight */}
       <div style={S.grid2}>
         <div style={S.card}>
           <h2 style={S.h2}>Résultat</h2>
-
           <Donut segs={donutSegs} size={130} />
-
-          <div style={S.coachBox}>
-            🧠 {coachMsg}
+          <div style={S.coachBox}>🧠 {coachMsg}</div>
+          <div style={{ display: "flex", gap: 8, marginTop: "0.75rem", flexWrap: "wrap" }}>
+            <button style={S.btn()} onClick={handleExportPDF}>📄 Export PDF</button>
+            <button style={S.btn()} onClick={handleShare}>🔗 Copier mon plan{shareMsg ? ` ${shareMsg}` : ""}</button>
           </div>
-
-          <button style={S.btn()} onClick={handleExportPDF}>
-            📄 Export PDF
-          </button>
         </div>
-
         <div style={S.card}>
           <h2 style={S.h2}>Insight</h2>
           <RaceInsight force={force} risk={risk} optim={optim} />
         </div>
       </div>
 
-      {/* Stations */}
-      <div style={S.card}>
-        <h2 style={S.h2}>Stations Fonctionnelles</h2>
+      {/* Stations — panneau dépliable (contrôle dans la config) */}
+      <div ref={stationsRef} style={{ ...S.card, display: stationsOpen ? "block" : "none" }}>
+        <h2 style={{ ...S.h2, marginBottom: "0.875rem" }}>✏️ Personnaliser les stations</h2>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "0.6rem" }}>
-          {STATIONS.map((s, i) => {
+        {/* Résumé compact */}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: "0.875rem" }}>
+          {STATIONS.map(s => (
+            <div key={s.id} style={{ display: "flex", alignItems: "center", gap: 5, background: C.surface2, borderRadius: 7, padding: "4px 9px", fontSize: 11, borderLeft: `3px solid ${diffColor(s.id)}` }}>
+              <span>{s.icon}</span>
+              <span style={{ color: C.muted }}>{s.name}</span>
+              <span style={{ fontWeight: 700, fontFamily: "monospace" }}>{fmtMmSs(times[s.id])}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Grille d'édition */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0.6rem" }}>
+          {STATIONS.map(s => {
             const weight = s.weights?.[cat] ?? "—";
-
+            const col = diffColor(s.id);
             return (
-              <div key={s.id} style={{ background: C.surface2, padding: 12, borderRadius: 10 }}>
-                
-                <div style={{ fontSize: 11, color: C.muted }}>
-                  {s.icon} {s.name}
+              <div key={s.id} style={{ background: C.surface2, padding: 12, borderRadius: 10, borderLeft: `3px solid ${col}` }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 }}>
+                  <div style={{ fontSize: 11, color: C.muted }}>{s.icon} {s.name}</div>
+                  <Tip text={s.tip}><span style={{ fontSize: 13, cursor: "help", color: C.muted }}>ℹ️</span></Tip>
                 </div>
-
-                <div style={{ fontSize: 12, marginTop: 4 }}>
-                  🎯 {weight}
-                </div>
-
-                <MmSsInput
-                  value={times[s.id]}
-                  onChange={v =>
-                    setTimes(prev => ({ ...prev, [s.id]: v }))
-                  }
-                />
-
-                <div style={{ fontSize: 11, color: C.muted }}>
-                  avec fatigue : {fmtMmSs(Math.round(times[s.id] * fatigue))}
-                </div>
+                <div style={{ fontSize: 12, marginBottom: 6, color: col, fontWeight: 600 }}>⚖️ {weight}</div>
+                <MmSsSelectInput value={times[s.id]} onChange={v => setTimes(prev => ({ ...prev, [s.id]: v }))} />
+                <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>avec fatigue : {fmtMmSs(Math.round(times[s.id] * fatigue))}</div>
               </div>
             );
           })}
+        </div>
+      </div>
+
+      {/* Scénarios rapides — en bas */}
+      <div style={S.card}>
+        <h2 style={S.h2}>⚡ Scénarios rapides</h2>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {Object.entries(PRESETS).map(([k, p]) => (
+            <button key={k} onClick={() => applyPreset(k)} style={{ ...S.btn(), fontSize: 11, padding: "7px 12px" }}>
+              {p.label}
+            </button>
+          ))}
+        </div>
+        <div style={{ fontSize: 11, color: C.muted, marginTop: "0.625rem" }}>
+          Les scénarios écrasent ta configuration actuelle.
         </div>
       </div>
     </div>
@@ -847,7 +907,10 @@ function RunSimulator() {
         <div style={S.card}>
           <TabToggle options={[["10k","10 km"],["semi","Semi"],["marathon","Marathon"]]} value={dist} onChange={setDist} />
           <label style={S.label}>Allure cible (min/km)</label>
-          <input style={{ ...S.input, marginBottom: "1rem" }} value={pace} onChange={e => setPace(e.target.value)} placeholder="5:10" />
+          <select style={{ ...S.input, marginBottom: 4 }} value={(() => { const opts=[]; for(let s=210;s<=480;s+=15){const m=Math.floor(s/60),sc=s%60;opts.push(`${m}:${sc.toString().padStart(2,"0")}`);} return opts.includes(pace)?pace:opts[0]; })()} onChange={e => setPace(e.target.value)}>
+            {(() => { const opts=[]; for(let s=210;s<=480;s+=15){const m=Math.floor(s/60),sc=s%60;opts.push(`${m}:${sc.toString().padStart(2,"0")}`);} return opts.map(p=><option key={p} value={p}>{p} /km</option>); })()}
+          </select>
+          <input style={{ ...S.input, marginBottom: "1rem", fontSize: 12 }} value={pace} onChange={e => setPace(e.target.value)} placeholder="5:10" />
 
           <label style={S.label}>
             <Tip text="Split positif = tu ralentis progressivement. Split négatif = tu accélères progressivement (plus difficile mais souvent plus efficace).">
