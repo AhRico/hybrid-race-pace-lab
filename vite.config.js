@@ -1,7 +1,18 @@
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { resolve } from 'path'
 
 export default defineConfig({
-  plugins: [react()],
-  base: '/hybrid-race-pace-lab/',
+  publicDir: false,
+  build: {
+    outDir: 'public/build',
+    manifest: true,
+    rollupOptions: {
+      input: {
+        app: resolve(__dirname, 'assets/app.js'),
+      },
+    },
+  },
+  server: {
+    origin: 'http://localhost:5173',
+  },
 })

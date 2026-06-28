@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+{% block title %}Annuaire des Coachs — Hybrid Race Pace Lab{% endblock %}
+{% block content %}
+<div class="section-header">
+    <h1>🎓 Annuaire des Coachs</h1>
+    <p>Des experts hybride à ta disposition</p>
+</div>
+
+{% if coaches is empty %}
+<div class="card" style="text-align:center;padding:2.5rem 1.5rem;background:linear-gradient(135deg,var(--surface),var(--surface3));border:1px solid rgba(0,229,160,.18)">
+    <div style="font-size:48px;margin-bottom:.75rem">🚧</div>
+    <h2 style="font-size:22px;font-weight:800;color:var(--accent);margin:0 0 .5rem;letter-spacing:-.03em">Bientôt disponible</h2>
+    <p style="color:var(--muted);font-size:14px;max-width:400px;margin:0 auto 1.5rem;line-height:1.6">
+        L'annuaire des coachs spécialisés en course hybride arrive prochainement.
+    </p>
+    {% if app.user %}
+        {% if app.user.coachProfile is null %}
+            <a href="{{ path('app_coach_apply') }}" class="btn btn--primary">💼 Rejoindre l'annuaire</a>
+        {% else %}
+            <p style="color:var(--accent);font-size:13px">✅ Candidature en cours (statut : {{ app.user.coachProfile.status }})</p>
+        {% endif %}
+    {% else %}
+        <a href="{{ path('app_register') }}" class="btn btn--primary">Créer un compte coach</a>
+    {% endif %}
+</div>
+{% else %}
+<div class="grid2">
+    {% for coach in coaches %}
+    <a href="{{ path('app_coach_show', {id: coach.id}) }}" style="text-decoration:none">
+        <div class="card" style="cursor:pointer;transition:border-color .15s;border-color:{{ loop.index is odd ? 'var(--accent)' : 'var(--border)' }}22">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:.875rem">
+                {% if coach.photoFilename %}
+                    <img src="{{ asset('uploads/coaches/' ~ coach.photoFilename) }}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">
+                {% else %}
+                    <div style="width:48px;height:48px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:22px">🎓</div>
+                {% endif %}
+                <div>
+                    <div style="font-weight:700;color:var(--text)">{{ coach.user.displayName ?? coach.user.email }}</div>
+                    <div style="font-size:12px;color:var(--muted)">{{ coach.locationCity }}{% if coach.locationDept %} ({{ coach.locationDept }}){% endif %}{% if coach.onlineCoaching %} · 💻 En ligne{% endif %}</div>
+                </div>
+            </div>
+            {% if coach.bio %}
+            <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:.75rem">{{ coach.bio|slice(0,120) }}{% if coach.bio|length > 120 %}…{% endif %}</p>
+            {% endif %}
+            {% if coach.ratingAvg %}
+            <div style="font-size:12px;color:var(--warning)">⭐ {{ coach.ratingAvg }} ({{ coach.ratingCount }} avis)</div>
+            {% endif %}
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

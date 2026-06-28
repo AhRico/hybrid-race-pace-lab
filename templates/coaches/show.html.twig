@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ coach.user.displayName }} — Coach Hybrid{% endblock %}
+{% block content %}
+<div class="card">
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:1rem">
+        {% if coach.photoFilename %}
+            <img src="{{ asset('uploads/coaches/' ~ coach.photoFilename) }}" alt="" style="width:80px;height:80px;border-radius:50%;object-fit:cover">
+        {% else %}
+            <div style="width:80px;height:80px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:36px">🎓</div>
+        {% endif %}
+        <div>
+            <h1 style="font-size:20px;font-weight:800">{{ coach.user.displayName ?? coach.user.email }}</h1>
+            <div style="color:var(--muted);font-size:13px">
+                {{ coach.locationCity }}{% if coach.locationDept %} ({{ coach.locationDept }}){% endif %}
+                {% if coach.onlineCoaching %} · 💻 Coaching en ligne{% endif %}
+            </div>
+            {% if coach.ratingAvg %}<div style="color:var(--warning);font-size:13px;margin-top:2px">⭐ {{ coach.ratingAvg }} / 5 ({{ coach.ratingCount }} avis)</div>{% endif %}
+        </div>
+    </div>
+    {% if coach.bio %}
+    <p style="font-size:14px;line-height:1.7;color:var(--muted);margin-bottom:1rem">{{ coach.bio }}</p>
+    {% endif %}
+    {% if coach.specialities %}
+    <div style="margin-bottom:1rem">
+        {% for s in coach.specialities %}<span class="badge" style="margin-right:4px">{{ s }}</span>{% endfor %}
+    </div>
+    {% endif %}
+    {% if coach.priceRange %}<p style="font-size:13px;color:var(--muted)">💶 {{ coach.priceRange }}</p>{% endif %}
+    <div class="divider"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        {% if coach.contactEmail %}
+            <a href="mailto:{{ coach.contactEmail }}" class="btn btn--primary">✉️ Contacter</a>
+        {% endif %}
+        {% if coach.contactInstagram %}
+            <a href="https://instagram.com/{{ coach.contactInstagram|replace({'@': ''}) }}" class="btn" target="_blank" rel="noopener">📸 Instagram</a>
+        {% endif %}
+    </div>
+</div>
+<a href="{{ path('app_coaches') }}" class="btn" style="margin-top:.5rem">← Retour à l'annuaire</a>
+{% endblock %}

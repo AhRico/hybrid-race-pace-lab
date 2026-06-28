@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+{% block title %}Analyseur de Stratégie — Hybrid Race Pace Lab{% endblock %}
+{% block content %}
+<div data-controller="strategy-analyzer">
+    <div class="section-header">
+        <h1>📊 Analyseur de Stratégie</h1>
+        <p>Comparez les scénarios et identifiez votre levier de progression n°1</p>
+    </div>
+    <div class="grid2">
+        <div class="card">
+            <h2>Base actuelle</h2>
+            <label class="label">Allure course</label>
+            <input class="input" style="margin-bottom:.875rem" value="5:30" placeholder="5:30"
+                   data-strategy-analyzer-target="basePace" data-action="input->strategy-analyzer#update">
+            <label class="label">Temps station moyen (mm:ss)</label>
+            <input class="input" style="margin-bottom:.875rem" value="04:00" placeholder="04:00"
+                   data-strategy-analyzer-target="baseSt" data-action="input->strategy-analyzer#update">
+            <label class="label">Temps transition moyen (mm:ss)</label>
+            <input class="input" style="margin-bottom:.875rem" value="00:20" placeholder="00:20"
+                   data-strategy-analyzer-target="baseTr" data-action="input->strategy-analyzer#update">
+            <div class="metric">
+                <div class="metric__value" data-strategy-analyzer-target="baseTotal">--</div>
+                <div class="metric__label">Temps total de base</div>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Hypothèses d'amélioration</h2>
+            <label class="label">Gain allure: <span data-strategy-analyzer-target="paceGLabel">15%</span></label>
+            <input type="range" min="1" max="30" step="1" value="15"
+                   data-strategy-analyzer-target="paceG" data-action="input->strategy-analyzer#update" style="margin-bottom:1rem">
+            <label class="label">Gain stations: <span data-strategy-analyzer-target="stGLabel">10%</span></label>
+            <input type="range" min="1" max="40" step="1" value="10"
+                   data-strategy-analyzer-target="stG" data-action="input->strategy-analyzer#update" style="margin-bottom:1rem">
+            <label class="label">Gain transitions: <span data-strategy-analyzer-target="trGLabel">50%</span></label>
+            <input type="range" min="0" max="100" step="1" value="50"
+                   data-strategy-analyzer-target="trG" data-action="input->strategy-analyzer#update">
+        </div>
+    </div>
+    <div class="card">
+        <h2>Impact comparatif</h2>
+        <div data-strategy-analyzer-target="scenarios"></div>
+        <div class="coach-box">🧠 <strong>Coach :</strong> <span data-strategy-analyzer-target="coachMsg"></span></div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+{% block title %}Admin — Gestion des coachs{% endblock %}
+{% block content %}
+<div class="section-header"><h1>🛡 Admin — Coachs</h1></div>
+<div class="card">
+    <h2>En attente ({{ pending|length }})</h2>
+    {% for coach in pending %}
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div>
+            <div style="font-weight:600">{{ coach.user.displayName ?? coach.user.email }}</div>
+            <div style="font-size:12px;color:var(--muted)">{{ coach.locationCity }} · {{ coach.contactEmail }}</div>
+        </div>
+        <form method="post" action="{{ path('app_admin_coach_approve', {id: coach.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('approve-coach') }}">
+            <button class="btn btn--primary" style="font-size:11px">✅ Approuver</button>
+        </form>
+    </div>
+    {% else %}
+    <p style="color:var(--muted);font-size:13px">Aucune candidature en attente.</p>
+    {% endfor %}
+</div>
+<div class="card">
+    <h2>Actifs ({{ active|length }})</h2>
+    {% for coach in active %}
+    <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px">
+        {{ coach.user.displayName ?? coach.user.email }} · <span class="badge" style="background:rgba(0,229,160,.13)">{{ coach.subscriptionLevel ?? 'sans abonnement' }}</span>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

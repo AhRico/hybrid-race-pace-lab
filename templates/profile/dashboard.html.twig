@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mon tableau de bord — Hybrid Race Pace Lab{% endblock %}
+{% block content %}
+<div class="section-header">
+    <h1>📈 Mon tableau de bord</h1>
+    <p>Historique de vos simulations et conseils personnalisés</p>
+</div>
+
+{% if advice %}
+<div class="card coach-box">
+    🧠 <strong>Allure cible recommandée :</strong> {{ advice.targetPaceFormatted }}/km · Preset : <strong>{{ advice.preset }}</strong>
+    {% for a in advice.adviceList %}
+    <div style="margin-top:6px;padding:6px 10px;background:var(--surface3);border-radius:7px;font-size:12px;border-left:3px solid {{ a.color }}">{{ a.msg }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div style="display:flex;gap:8px;margin-bottom:1rem">
+    <a href="{{ path('app_profile_edit') }}" class="btn">✏️ Modifier mon profil</a>
+    {% if app.user.coachProfile is null %}
+        <a href="{{ path('app_coach_apply') }}" class="btn">💼 Devenir coach</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Sessions récentes</h2>
+    {% if simulations is empty %}
+        <p style="color:var(--muted);font-size:13px">Aucune simulation sauvegardée. Utilisez les outils et connectez-vous pour sauvegarder automatiquement.</p>
+    {% else %}
+        {% for sim in simulations %}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px">
+            <div>
+                <span style="font-weight:600">{{ sim.createdAt|date('d/m/Y') }}</span>
+                <span class="badge" style="margin-left:8px">{{ sim.type }}</span>
+            </div>
+            <div style="color:var(--muted);font-size:12px">{{ sim.result|json_encode|slice(0,60) }}…</div>
+        </div>
+        {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

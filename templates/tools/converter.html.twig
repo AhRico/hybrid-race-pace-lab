@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+{% block title %}Convertisseur Allure — Hybrid Race Pace Lab{% endblock %}
+{% block content %}
+<div data-controller="pace-converter">
+    <div class="section-header">
+        <h1>⚡ Convertisseur Allure & Vitesse</h1>
+        <p>Conversion instantanée · splits · zones d'entraînement</p>
+    </div>
+    <div class="grid2">
+        <div class="card">
+            <div style="display:flex;gap:5px;margin-bottom:1rem">
+                <button class="btn" style="flex:1" data-action="click->pace-converter#setModePace"
+                        data-pace-converter-target="btnPace">Allure min/km</button>
+                <button class="btn" style="flex:1" data-action="click->pace-converter#setModeSpeed"
+                        data-pace-converter-target="btnSpeed">Vitesse km/h</button>
+            </div>
+            <div data-pace-converter-target="paceField">
+                <label class="label">Allure (ex : 5:30)</label>
+                <select class="input" style="margin-bottom:4px" data-pace-converter-target="paceSelect"
+                        data-action="change->pace-converter#onPaceSelect"></select>
+                <input class="input" value="5:00" placeholder="5:00"
+                       data-pace-converter-target="paceInput"
+                       data-action="input->pace-converter#onPaceInput">
+            </div>
+            <div data-pace-converter-target="speedField" style="display:none">
+                <label class="label">Vitesse (km/h)</label>
+                <input class="input" type="number" placeholder="12"
+                       data-pace-converter-target="speedInput"
+                       data-action="input->pace-converter#onSpeedInput">
+            </div>
+            <div style="display:flex;gap:.625rem;margin-top:1rem;flex-wrap:wrap">
+                <div class="metric" style="border-color:var(--accent)">
+                    <div class="metric__value" data-pace-converter-target="resultPace">--:--</div>
+                    <div class="metric__label">min/km</div>
+                </div>
+                <div class="metric" style="border-color:var(--info)">
+                    <div class="metric__value" style="color:var(--info);font-size:17px" data-pace-converter-target="resultKmh">--</div>
+                    <div class="metric__label">km/h</div>
+                </div>
+                <div class="metric" style="border-color:var(--muted)">
+                    <div class="metric__value" style="color:var(--muted);font-size:17px" data-pace-converter-target="resultMile">--:--</div>
+                    <div class="metric__label">min/mile</div>
+                </div>
+            </div>
+            <div class="coach-box" data-pace-converter-target="coachMsg" style="display:none"></div>
+        </div>
+        <div class="card">
+            <h2>Temps au split</h2>
+            <div data-pace-converter-target="splits"></div>
+        </div>
+    </div>
+    <div class="card">
+        <h2>Zones d'entraînement</h2>
+        <div style="display:flex;gap:.625rem;flex-wrap:wrap" data-pace-converter-target="zones"></div>
+    </div>
+</div>
+{% endblock %}

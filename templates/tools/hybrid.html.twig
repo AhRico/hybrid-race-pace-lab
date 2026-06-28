@@ -1,0 +1,105 @@
+{% extends 'base.html.twig' %}
+{% block title %}Simulateur Course Hybride — Hybrid Race Pace Lab{% endblock %}
+{% block content %}
+<div data-controller="race-simulator"
+     data-race-simulator-save-url-value="{{ path('app_simulation_save') }}"
+     data-race-simulator-logged-in-value="{{ app.user ? 'true' : 'false' }}">
+
+    <div class="section-header">
+        <h1>🏁 Simulateur Course Hybride</h1>
+        <p>8 km course + 8 stations fonctionnelles</p>
+    </div>
+
+    {% if advice %}
+    <div class="card coach-box" style="margin-bottom:1rem">
+        🧠 <strong>Conseil personnalisé :</strong> Allure cible recommandée <strong>{{ advice.targetPaceFormatted }}/km</strong>
+        {% for a in advice.adviceList %}
+        — <span style="color:{{ a.color }}">{{ a.msg }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {# Config card #}
+    <div class="card">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.75rem">
+            <div>
+                <label class="label">Catégorie</label>
+                <select class="input" data-race-simulator-target="cat" data-action="change->race-simulator#update">
+                    <option value="fSc">Femme Scaled (Open)</option>
+                    <option value="mSc">Homme Scaled (Open)</option>
+                    <option value="fRx">Femme RX (Pro)</option>
+                    <option value="mRx">Homme RX (Pro)</option>
+                    <option value="mxSc">Mixte Scaled (Open)</option>
+                    <option value="mxRx">Mixte RX (Pro)</option>
+                </select>
+            </div>
+            <div>
+                <label class="label">Format</label>
+                <select class="input" data-race-simulator-target="format" data-action="change->race-simulator#update">
+                    <option value="solo">Solo</option>
+                    <option value="doubles">Doubles</option>
+                    <option value="relay">Relais</option>
+                </select>
+            </div>
+            <div>
+                <label class="label">Allure course</label>
+                <select class="input" data-race-simulator-target="paceSelect" data-action="change->race-simulator#onPaceSelect"></select>
+                <input class="input" style="margin-top:4px;font-size:12px" placeholder="ex: 5:30"
+                       data-race-simulator-target="paceInput" data-action="input->race-simulator#onPaceInput">
+            </div>
+            <div>
+                <label class="label">Transition (mm:ss)</label>
+                <input class="input" value="00:15" placeholder="00:15"
+                       data-race-simulator-target="transition" data-action="change->race-simulator#update">
+                <button class="btn" style="width:100%;margin-top:6px;font-size:11px;padding:7px 10px"
+                        data-action="click->race-simulator#toggleStations"
+                        data-race-simulator-target="stationsToggle">
+                    ✏️ Stations ▼
+                </button>
+            </div>
+        </div>
+        <div style="margin-top:1rem">
+            <label class="label">Fatigue: <span data-race-simulator-target="fatigueLabel">1.08 ×</span></label>
+            <input type="range" min="1" max="1.3" step="0.01" value="1.08"
+                   data-race-simulator-target="fatigue" data-action="input->race-simulator#update">
+        </div>
+    </div>
+
+    {# Results + Insight #}
+    <div class="grid2">
+        <div class="card">
+            <h2>Résultat</h2>
+            <div data-race-simulator-target="donut" style="display:flex;justify-content:center;margin-bottom:.75rem"></div>
+            <div class="coach-box">🧠 <span data-race-simulator-target="coachMsg"></span></div>
+            <div style="display:flex;gap:8px;margin-top:.75rem;flex-wrap:wrap">
+                <button class="btn" data-action="click->race-simulator#exportPDF">📄 Export PDF</button>
+                <button class="btn" data-action="click->race-simulator#share" data-race-simulator-target="shareBtn">🔗 Copier mon plan</button>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Insight</h2>
+            <div data-race-simulator-target="insight"></div>
+        </div>
+    </div>
+
+    {# Stations panel #}
+    <div class="card" data-race-simulator-target="stationsPanel" style="display:none">
+        <h2>✏️ Personnaliser les stations</h2>
+        <div data-race-simulator-target="stationsSummary" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.875rem"></div>
+        <div data-race-simulator-target="stationsGrid"
+             style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem"></div>
+    </div>
+
+    {# Presets #}
+    <div class="card">
+        <h2>⚡ Scénarios rapides</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn" data-action="click->race-simulator#applyPreset" data-preset="debutant">🟢 Débutant (~1h45)</button>
+            <button class="btn" data-action="click->race-simulator#applyPreset" data-preset="intermediaire">🟡 Intermédiaire (~1h20)</button>
+            <button class="btn" data-action="click->race-simulator#applyPreset" data-preset="avance">🔵 Avancé (~1h10)</button>
+            <button class="btn" data-action="click->race-simulator#applyPreset" data-preset="sub1h">🏁 Sub 1h (Élite)</button>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-top:.625rem">Les scénarios écrasent ta configuration actuelle.</p>
+    </div>
+</div>
+{% endblock %}

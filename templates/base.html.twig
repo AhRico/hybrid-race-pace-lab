@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hybrid Race Pace Lab{% endblock %}</title>
+    <meta name="csrf-token" content="{{ csrf_token('ajax') }}">
+    {% block stylesheets %}{% endblock %}
+    <style>
+        :root {
+            --accent:#00E5A0;--accent-dim:#00b880;--bg:#0A0B0E;--surface:#111318;
+            --surface2:#181C23;--surface3:#1E2330;--border:#1F2330;--text:#F0F2F8;
+            --muted:#6B7080;--danger:#FF5C6A;--warning:#FFB84D;--info:#4DA6FF;
+            --purple:#C084FC;--pink:#F472B6;--green:#34D399;
+        }
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+        body{min-height:100vh;background:var(--bg);color:var(--text);font-family:'DM Sans','Segoe UI',sans-serif;padding-bottom:80px}
+        .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.25rem;display:flex;align-items:center;height:52px;position:sticky;top:0;z-index:100}
+        .topbar__logo{font-weight:800;font-size:14px;letter-spacing:-0.02em;color:var(--accent);display:flex;align-items:center;gap:6px;text-decoration:none}
+        .topbar__actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+        .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:100;padding:6px 0 8px}
+        .bottom-nav__btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;background:none;border:none;cursor:pointer;color:var(--muted);font-size:9px;font-weight:400;letter-spacing:0.05em;text-decoration:none;transition:color 0.15s}
+        .bottom-nav__btn:hover,.bottom-nav__btn--active{color:var(--accent);font-weight:700}
+        .bottom-nav__btn .icon{font-size:18px}
+        .page{max-width:900px;margin:0 auto;padding:1.25rem 1rem 1rem}
+        .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:1rem}
+        .btn{padding:9px 16px;border-radius:9px;border:none;cursor:pointer;font-weight:700;font-size:12px;letter-spacing:0.04em;font-family:inherit;background:var(--surface2);color:var(--text);text-decoration:none;display:inline-block}
+        .btn--primary{background:var(--accent);color:#000}
+        .btn--danger{background:rgba(255,92,106,.13);color:var(--danger)}
+        .label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px;display:block}
+        .input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 12px;color:var(--text);font-size:14px;outline:none;font-family:inherit}
+        .input:focus{border-color:var(--accent)}
+        .metric{background:var(--surface2);border-radius:10px;padding:.875rem 1rem;flex:1;min-width:110px;border-left:3px solid var(--accent)}
+        .metric__value{font-size:22px;font-weight:800;letter-spacing:-0.04em;line-height:1;margin-bottom:3px;color:var(--accent)}
+        .metric__label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em}
+        .badge{display:inline-block;padding:2px 8px;border-radius:20px;background:rgba(0,229,160,.13);color:var(--accent);font-size:11px;font-weight:700}
+        .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+        .section-header{margin-bottom:1.25rem}
+        .section-header h1{font-size:20px;font-weight:800;letter-spacing:-0.03em}
+        .section-header p{color:var(--muted);font-size:13px;margin-top:4px}
+        .coach-box{background:rgba(192,132,252,.07);border:1px solid rgba(192,132,252,.18);border-radius:10px;padding:.75rem 1rem;font-size:13px;color:var(--text);margin-top:.75rem;line-height:1.6}
+        .flash{padding:.75rem 1rem;border-radius:9px;margin-bottom:1rem;font-size:13px;font-weight:600}
+        .flash--success{background:rgba(0,229,160,.12);color:var(--accent);border:1px solid rgba(0,229,160,.3)}
+        .flash--error{background:rgba(255,92,106,.12);color:var(--danger);border:1px solid rgba(255,92,106,.3)}
+        .flash--info{background:rgba(77,166,255,.12);color:var(--info);border:1px solid rgba(77,166,255,.3)}
+        .divider{border-top:1px solid var(--border);margin:1rem 0}
+        footer{text-align:center;padding:1.25rem 1rem 5rem;color:var(--muted);font-size:11px;letter-spacing:0.06em;border-top:1px solid var(--border)}
+        input[type=range]{accent-color:var(--accent);width:100%}
+        h2{font-size:15px;font-weight:700;margin-bottom:.875rem;color:var(--text);letter-spacing:-.01em}
+        select.input{cursor:pointer}
+    </style>
+</head>
+<body>
+<nav class="topbar">
+    <a href="{{ path('app_home') }}" class="topbar__logo"><span>⚡</span><span>Hybrid Race Pace Lab</span></a>
+    <div class="topbar__actions">
+        {% if app.user %}
+            <a href="{{ path('app_profile_dashboard') }}" class="btn" style="font-size:11px;padding:5px 12px">👤 {{ app.user.displayName ?? app.user.email }}</a>
+            <a href="{{ path('app_logout') }}" class="btn" style="font-size:11px;padding:5px 12px">Déconnexion</a>
+        {% else %}
+            <a href="{{ path('app_login') }}" class="btn" style="font-size:11px;padding:5px 12px">Connexion</a>
+            <a href="{{ path('app_register') }}" class="btn btn--primary" style="font-size:11px;padding:5px 12px">Inscription</a>
+        {% endif %}
+    </div>
+</nav>
+<main class="page">
+    {% for type, messages in app.flashes %}{% for msg in messages %}<div class="flash flash--{{ type }}">{{ msg }}</div>{% endfor %}{% endfor %}
+    {% block content %}{% endblock %}
+</main>
+<footer>
+    <div style="font-weight:700;color:rgba(0,229,160,.53);letter-spacing:.14em;margin-bottom:3px">HYBRID RACE PACE LAB</div>
+    <div>Outil open source · Non affilié à une organisation officielle</div>
+</footer>
+<nav class="bottom-nav">
+    {% set cr = app.request.attributes.get('_route') %}
+    <a href="{{ path('app_tool_hybrid') }}" class="bottom-nav__btn {{ cr == 'app_tool_hybrid' ? 'bottom-nav__btn--active' }}"><span class="icon">🏁</span><span>Hybride</span></a>
+    <a href="{{ path('app_tool_running') }}" class="bottom-nav__btn {{ cr == 'app_tool_running' ? 'bottom-nav__btn--active' }}"><span class="icon">🏃</span><span>Course</span></a>
+    <a href="{{ path('app_tool_converter') }}" class="bottom-nav__btn {{ cr == 'app_tool_converter' ? 'bottom-nav__btn--active' }}"><span class="icon">⚡</span><span>Allure</span></a>
+    <a href="{{ path('app_tool_strategy') }}" class="bottom-nav__btn {{ cr == 'app_tool_strategy' ? 'bottom-nav__btn--active' }}"><span class="icon">📊</span><span>Stratégie</span></a>
+    <a href="{{ path('app_tool_nutrition') }}" class="bottom-nav__btn {{ cr == 'app_tool_nutrition' ? 'bottom-nav__btn--active' }}"><span class="icon">🍬</span><span>Nutrition</span></a>
+    <a href="{{ path('app_coaches') }}" class="bottom-nav__btn {{ cr starts with 'app_coach' ? 'bottom-nav__btn--active' }}"><span class="icon">🎓</span><span>Coachs</span></a>
+</nav>
+{% block javascripts %}<script type="module" src="{{ asset('build/app.js') }}"></script>{% endblock %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+</body>
+</html>

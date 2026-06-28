@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+{% block title %}Nutrition & Hydratation — Hybrid Race Pace Lab{% endblock %}
+{% block content %}
+<div data-controller="nutrition-calc">
+    <div class="section-header">
+        <h1>🍬 Nutrition & Hydratation</h1>
+        <p>Stratégie de ravitaillement personnalisée pour la compétition</p>
+    </div>
+    <div class="grid2">
+        <div class="card">
+            <div style="display:flex;gap:5px;margin-bottom:1rem">
+                <button class="btn" style="flex:1" data-action="click->nutrition-calc#setSexM" data-nutrition-calc-target="btnM">Homme</button>
+                <button class="btn" style="flex:1" data-action="click->nutrition-calc#setSexF" data-nutrition-calc-target="btnF">Femme</button>
+            </div>
+            <label class="label">Poids corporel: <span data-nutrition-calc-target="weightLabel">72 kg</span></label>
+            <input type="range" min="40" max="120" value="72"
+                   data-nutrition-calc-target="weight" data-action="input->nutrition-calc#update">
+            <label class="label" style="margin-top:1rem">Durée estimée: <span data-nutrition-calc-target="durationLabel">90 min</span></label>
+            <input type="range" min="30" max="240" value="90"
+                   data-nutrition-calc-target="duration" data-action="input->nutrition-calc#update">
+            <label class="label" style="margin-top:1rem">Température: <span data-nutrition-calc-target="tempLabel">20°C</span></label>
+            <input type="range" min="5" max="42" value="20"
+                   data-nutrition-calc-target="temp" data-action="input->nutrition-calc#update">
+            <label class="label" style="margin-top:1rem">Intensité</label>
+            <div style="display:flex;gap:5px;margin-bottom:1rem">
+                <button class="btn" style="flex:1;font-size:11px" data-action="click->nutrition-calc#setIntensity" data-intensity="leger" data-nutrition-calc-target="btnLeger">Léger</button>
+                <button class="btn" style="flex:1;font-size:11px" data-action="click->nutrition-calc#setIntensity" data-intensity="modere" data-nutrition-calc-target="btnModere">Modéré</button>
+                <button class="btn" style="flex:1;font-size:11px" data-action="click->nutrition-calc#setIntensity" data-intensity="intense" data-nutrition-calc-target="btnIntense">Intense</button>
+                <button class="btn" style="flex:1;font-size:11px" data-action="click->nutrition-calc#setIntensity" data-intensity="max" data-nutrition-calc-target="btnMax">Max</button>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Recommandations</h2>
+            <div style="display:flex;gap:.625rem;flex-wrap:wrap;margin-bottom:1rem" data-nutrition-calc-target="metrics"></div>
+            <div class="divider"></div>
+            <h2>Timeline ravitaillement</h2>
+            <div data-nutrition-calc-target="timeline"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

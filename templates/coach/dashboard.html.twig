@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+{% block title %}Tableau de bord Coach — Hybrid Race Pace Lab{% endblock %}
+{% block content %}
+<div class="section-header"><h1>🎓 Espace Coach</h1></div>
+<div class="card">
+    <h2>Votre profil</h2>
+    <p style="color:var(--muted);font-size:13px">Statut : <span class="badge">{{ profile.status }}</span></p>
+    {% if profile.status == 'active' %}
+    <div style="margin-top:1rem;display:flex;gap:8px">
+        <a href="{{ path('app_coach_profile_edit') }}" class="btn">✏️ Modifier mon profil</a>
+        {% if profile.stripeCustomerId %}
+            <a href="{{ path('app_coach_billing_portal') }}" class="btn">💳 Gérer mon abonnement</a>
+        {% else %}
+            <a href="{{ path('app_coach_subscribe', {level: 'starter'}) }}" class="btn btn--primary">🚀 Démarrer un abonnement</a>
+        {% endif %}
+    </div>
+    {% else %}
+    <p style="font-size:13px;color:var(--warning);margin-top:.75rem">⏳ Votre candidature est en cours d'examen.</p>
+    {% endif %}
+</div>
+{% endblock %}

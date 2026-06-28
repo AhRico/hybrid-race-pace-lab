@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+{% block title %}Modifier mon profil — Hybrid Race Pace Lab{% endblock %}
+{% block content %}
+<div style="max-width:560px;margin:0 auto">
+    <div class="section-header">
+        <h1>✏️ Mon profil</h1>
+        <p>Ces informations personnalisent vos conseils et presets</p>
+    </div>
+    <div class="card">
+        {{ form_start(form) }}
+        {% for field in form %}
+            <div style="margin-bottom:.875rem">
+                <label class="label">{{ form_label(field) }}</label>
+                {{ form_widget(field, {attr: {class: 'input'}}) }}
+                {{ form_errors(field) }}
+            </div>
+        {% endfor %}
+        <button class="btn btn--primary" style="width:100%">Enregistrer</button>
+        {{ form_end(form) }}
+    </div>
+    <a href="{{ path('app_profile_dashboard') }}" class="btn" style="margin-top:.5rem">← Retour</a>
+</div>
+{% endblock %}

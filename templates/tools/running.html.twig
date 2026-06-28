@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+{% block title %}Simulateur Course à Pied — Hybrid Race Pace Lab{% endblock %}
+{% block content %}
+<div data-controller="run-simulator">
+    <div class="section-header">
+        <h1>🏃 Simulateur Course à Pied</h1>
+        <p>10 km · semi-marathon · marathon — splits et stratégie de pacing</p>
+    </div>
+    <div class="grid2">
+        <div class="card">
+            <div style="display:flex;gap:5px;margin-bottom:1rem">
+                <button class="btn" style="flex:1" data-action="click->run-simulator#setDist" data-dist="10k" data-run-simulator-target="btn10k">10 km</button>
+                <button class="btn" style="flex:1" data-action="click->run-simulator#setDist" data-dist="semi" data-run-simulator-target="btnSemi">Semi</button>
+                <button class="btn" style="flex:1" data-action="click->run-simulator#setDist" data-dist="marathon" data-run-simulator-target="btnMarathon">Marathon</button>
+            </div>
+            <label class="label">Allure cible (min/km)</label>
+            <select class="input" style="margin-bottom:4px" data-run-simulator-target="paceSelect"
+                    data-action="change->run-simulator#onPaceSelect"></select>
+            <input class="input" style="margin-bottom:1rem;font-size:12px" value="5:10" placeholder="5:10"
+                   data-run-simulator-target="paceInput" data-action="input->run-simulator#onPaceInput">
+
+            <label class="label">Stratégie de pacing</label>
+            <div style="display:flex;gap:5px;margin-bottom:1rem">
+                <button class="btn" style="flex:1;font-size:11px" data-action="click->run-simulator#setSplitPos" data-run-simulator-target="btnPos">Split positif (ralentissement)</button>
+                <button class="btn" style="flex:1;font-size:11px" data-action="click->run-simulator#setSplitNeg" data-run-simulator-target="btnNeg">Split négatif (accélération)</button>
+            </div>
+            <label class="label"><span data-run-simulator-target="driftLabel">Ralentissement progressif: 3%</span></label>
+            <input type="range" min="0" max="20" step="1" value="3"
+                   data-run-simulator-target="drift" data-action="input->run-simulator#update">
+
+            <div style="display:flex;gap:.625rem;flex-wrap:wrap;margin-top:1rem">
+                <div class="metric">
+                    <div class="metric__value" style="font-size:19px" data-run-simulator-target="totalTime">--</div>
+                    <div class="metric__label">Temps estimé</div>
+                </div>
+                <div class="metric" style="border-color:var(--info)">
+                    <div class="metric__value" style="color:var(--info);font-size:17px" data-run-simulator-target="avgPace">--</div>
+                    <div class="metric__label">Allure moy.</div>
+                </div>
+            </div>
+            <div data-run-simulator-target="wallWarning" style="display:none"></div>
+            <div class="coach-box">🧠 <span data-run-simulator-target="coachMsg"></span></div>
+            <div style="margin-top:.875rem">
+                <button class="btn" data-action="click->run-simulator#exportPDF">📄 Exporter PDF</button>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Splits prévisionnels</h2>
+            <div data-run-simulator-target="splits"></div>
+            <div class="divider"></div>
+            <h2>Références</h2>
+            <div data-run-simulator-target="refs"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
